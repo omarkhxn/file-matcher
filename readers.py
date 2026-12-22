@@ -273,10 +273,16 @@ def code_name(name: str) -> bool:
 def is_id(name: str, values) -> bool:
     """Invoice 1001, 1002, 1003 are names for things, not amounts. "Bookings: 120, 90" (more than one) is a count."""
     v = [number(x)[0] for x in values if not _empty(x)]
+    if re.match(r"(number|no\.?|count) of\b", str(name).strip(), re.I):          # "Number of orders" is a count
+        return False
     if not ID_NAME.search(str(name)) or not v or any(n is None or not float(n).is_integer() or n < 0 for n in v):
         return False
     if any(isinstance(x, str) and re.search(r"[£$€,.]", x) for x in values):
         return False
+    if re.search(r"\b(no|number|id|ref|reference)\b\.?$|#$", str(name).strip(), re.I):
+        return True                                        # Order no 1, 1, 1, 2, 2: small, but still a name
+    if re.fullmatch(r"(order|invoice|booking|receipt|transaction|ticket|job|case|basket|ref|reference|id)", str(name).strip(), re.I) and all(b - a in (0, 1) for a, b in zip(v, v[1:])):
+        return True
     return len(set(v)) >= .5 * len(v) or min(v) >= 100
 
 

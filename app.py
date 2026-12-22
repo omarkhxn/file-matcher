@@ -33,7 +33,8 @@ if st.session_state.get("seen") != (mark := hash((n1, one, n2, two))):
 
 
 def K(key: str) -> str:
-    return key if st.session_state.turn == 1 else f"{key} #{st.session_state.turn}"
+    tab = (globals().get("t1") or "") + (globals().get("t2") or "")                    # another sheet of the same workbook starts fresh too
+    return key + (f" #{st.session_state.turn}" if st.session_state.turn > 1 else "") + (f" [{tab}]" if tab else "")
 
 
 try:

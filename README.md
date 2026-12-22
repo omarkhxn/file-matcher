@@ -16,6 +16,7 @@ Every business has two lists that should match: sales and bank payments, orders 
 - Explains the gap between the two totals, to the penny
 - Asks which numbers to compare when there is more than one, and tells you if another column differs too
 - Answers questions, like "What is missing from file 2?"
+- **SQL:** the same comparison written in SQL, in `sql/match.sql`
 
 ## How I know it works
 The example bank file has 15 problems hidden in it on purpose. The tool finds all 15 and nothing else.
