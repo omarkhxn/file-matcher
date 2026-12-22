@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File Matcher</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+  <style>#wait{font:16px/1.6 system-ui,sans-serif;color:#1c2430;max-width:36rem;margin:18vh auto;padding:0 1.5rem}</style>
+</head>
+<body>
+  <div id="root"><div id="wait"><strong>File Matcher</strong><br>Opening. The first time takes a few seconds.</div></div>
+  <!-- Runs the same Python files as `streamlit run app.py`, inside the browser. Files you open are not uploaded anywhere. -->
+  <script type="module">
+    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js";
+    mount({
+      requirements: ["openpyxl", "xlrd"],
+      entrypoint: "app.py",
+      files: {
+        "app.py": { url: "./app.py" },
+        "matcher.py": { url: "./matcher.py" },
+        "readers.py": { url: "./readers.py" },
+        "examples/shop_sales.csv": { url: "./examples/shop_sales.csv" },
+        "examples/bank_payments.csv": { url: "./examples/bank_payments.csv" },
+      },
+      streamlitConfig: {
+        "theme.base": "light", "theme.primaryColor": "#1f5f8b", "theme.secondaryBackgroundColor": "#f3f6f9",
+        "theme.textColor": "#1c2430", "client.toolbarMode": "minimal", "server.maxUploadSize": 50,
+      },
+    }, document.getElementById("root"));
+  </script>
+</body>
+</html>
