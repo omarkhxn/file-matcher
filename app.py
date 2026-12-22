@@ -27,10 +27,22 @@ elif f1 and f2:
 else:
     st.stop()
 
+# every new file starts with nothing answered: a choice made for the last file must not be carried over
+if st.session_state.get("seen") != (mark := hash((n1, one, n2, two))):
+    st.session_state.seen, st.session_state.turn = mark, st.session_state.get("turn", 0) + 1
+
+
+def K(key: str) -> str:
+    return key if st.session_state.turn == 1 else f"{key} #{st.session_state.turn}"
+
+
 try:
     s1, s2 = m.sheet_names(one, n1), m.sheet_names(two, n2)
-    a = m.read_file(one, n1, c1.selectbox("Which sheet in file 1?", s1, key="s1") if len(s1) > 1 else None)
-    b = m.read_file(two, n2, c2.selectbox("Which sheet in file 2?", s2, key="s2") if len(s2) > 1 else None)
+    t1 = c1.selectbox("Which sheet in file 1?", s1, index=None, placeholder="Choose a sheet", key=K("s1")) if len(s1) > 1 else None
+    t2 = c2.selectbox("Which sheet in file 2?", s2, index=None, placeholder="Choose a sheet", key=K("s2")) if len(s2) > 1 else None
+    if len(s1) > 1 and t1 is None or len(s2) > 1 and t2 is None:
+        st.stop()
+    a, b = m.read_file(one, n1, t1), m.read_file(two, n2, t2)
     if a.empty or b.empty:
         raise ValueError("One of the files has headings but no rows.")
     ka, kb, va, vb = m.suggest(a, b)
@@ -54,19 +66,19 @@ elif m.amount_choices(a, ka) and m.amount_choices(b, kb):
     st.write("Pick the column that should be the same in both files.")
     p, q = st.columns(2)
     can_a, can_b = m.amount_choices(a, ka), m.amount_choices(b, kb)
-    va = p.selectbox("Column in file 1", can_a, index=0 if len(can_a) == 1 else None, placeholder="Choose one", key=f"ask a {ka}")
-    vb = q.selectbox("Column in file 2", can_b, index=can_b.index(va) if va in can_b else 0 if len(can_b) == 1 else None, placeholder="Choose one", key=f"ask b {kb} {va}")
+    va = p.selectbox("Column in file 1", can_a, index=0 if len(can_a) == 1 else None, placeholder="Choose one", key=K(f"ask a {ka}"))
+    vb = q.selectbox("Column in file 2", can_b, index=can_b.index(va) if va in can_b else 0 if len(can_b) == 1 else None, placeholder="Choose one", key=K(f"ask b {kb} {va}"))
     if va is None or vb is None:
         st.stop()
 
 with st.expander("Which columns are being compared"):
     p, q = st.columns(2)
-    ka = p.selectbox("Reference in file 1", A, A.index(ka), key="ka")
-    va = p.selectbox("Amount in file 1", A, A.index(va), key=f"va {va}")
-    kb = q.selectbox("Reference in file 2", B, B.index(kb), key="kb")
-    vb = q.selectbox("Amount in file 2", B, B.index(vb), key=f"vb {vb}")
-    allow = st.number_input("Ignore differences up to", 0.0, 1000.0, 0.0, 0.01)
-    plus = st.checkbox("Ignore minus signs", key="plus")
+    ka = p.selectbox("Reference in file 1", A, A.index(ka), key=K("ka"))
+    va = p.selectbox("Amount in file 1", A, A.index(va), key=K(f"va {va}"))
+    kb = q.selectbox("Reference in file 2", B, B.index(kb), key=K("kb"))
+    vb = q.selectbox("Amount in file 2", B, B.index(vb), key=K(f"vb {vb}"))
+    allow = st.number_input("Ignore differences up to", 0.0, 1000.0, 0.0, 0.01, key=K("allow"))
+    plus = st.checkbox("Ignore minus signs", key=K("plus"))
 if ka == va or kb == vb:
     st.error("The reference and the amount can't be the same column. Pick two different ones just above.")
     st.stop()
@@ -92,8 +104,8 @@ elif not res.mixed:
 st.subheader("Ask about these files")
 for col, e in zip(st.columns(2) + st.columns(2), m.EXAMPLES):
     if col.button(e, width="stretch"):
-        st.session_state.q = e
-q = st.text_input("Your question", key="q", placeholder="What is missing from file 2?", label_visibility="collapsed")
+        st.session_state[K("q")] = e
+q = st.text_input("Your question", key=K("q"), placeholder="What is missing from file 2?", label_visibility="collapsed")
 if q:
     st.info(m.ask(res, q).replace("$", "\\$"))
 
